@@ -10,6 +10,7 @@ import { runeById, type RuneId } from "../data/runes";
 import { TUNING } from "../data/tuning";
 import { WorldView } from "../render/three/View";
 import type { SkyKind } from "../render/three/Scene";
+import { ETCHINGS, etchingArt, observe as observeEtchings, type EtchingId, type EtchingClip } from "./Etchings";
 import { Devices } from "../input/Devices";
 import { AudioEngine } from "../audio/Engine";
 import { Music } from "../audio/Music";
@@ -85,7 +86,10 @@ export class Game {
   private last = 0;
   private alpha = 0;
   private config: WorldConfig | null = null;
-  private replay: { world: World; player: InputPlayer; end: number; speed: number; acc: number; cause: string; link?: RunRow; watch?: boolean; hold?: number } | null = null;
+  private replay: { world: World; player: InputPlayer; end: number; speed: number; acc: number; cause: string; link?: RunRow; watch?: boolean; hold?: number; etch?: EtchingId } | null = null;
+  /** Etchings earned this run, awaiting their clip (finalized when the run ends or is left). */
+  private etchPending: Array<{ id: EtchingId; frame: number }> = [];
+  private runEtched: EtchingId[] = [];
   private pendingPick = -1;
   private formationsSeen = 0;
   private ranked = false;
@@ -267,6 +271,7 @@ export class Game {
     const events = w.events.drain();
     this.lastEvents = events;
     this.onEvents(events, w);
+    if (!this.bot && !this.scripted) this.etch(events, w);
     if (w.runeOffers && this.phase === "playing") this.openRunes();
     if (w.ended) this.onRunEnded();
   }
@@ -321,6 +326,90 @@ export class Game {
     if (!ob.retired && ob.markSuccess >= 2 * TUNING.onboarding.ghostRetireSuccesses && ob.detonateSuccess >= TUNING.onboarding.ghostRetireSuccesses && this.world?.config.stage && this.world.config.stage.id > 3) {
       ob.retired = true;
     }
+  }
+
+  // ───────────────────────────────── etchings (GDD §21.4) ─────────────────────────────────
+  private etch(events: readonly SimEvent[], w: World): void {
+    const st = this.profile.data.etchings;
+    const got = observeEtchings(st, events, w);
+    for (const id of got) {
+      st.earned[id] = { at: new Date().toISOString(), clip: null };
+      this.etchPending.push({ id, frame: w.frame });
+      this.runEtched.push(id);
+      const def = ETCHINGS.find((d) => d.id === id)!;
+      this.ui.etched(def.name, etchingArt(id));
+    }
+    if (got.length) void this.profile.save();
+  }
+
+  /** Attach each pending etching's moment: config + the input log up to 1 s after the earning frame. */
+  private finalizeEtchings(): void {
+    if (!this.etchPending.length || !this.config) return;
+    const { stage, ...rest } = this.config;
+    for (const p of this.etchPending) {
+      const rec = this.profile.data.etchings.earned[p.id];
+      if (!rec) continue;
+      const clip: EtchingClip = { config: { ...rest, stageId: stage?.id }, entries: this.recorder.entries.filter((e) => e[0] <= p.frame + 60), frame: p.frame };
+      rec.clip = clip;
+    }
+    this.etchPending = [];
+    void this.profile.save();
+  }
+
+  showEtchings(focusId?: EtchingId): void {
+    this.finalizeEtchings();
+    this.phase = "menu";
+    const earned = this.profile.data.etchings.earned;
+    const n = ETCHINGS.filter((d) => earned[d.id]).length;
+    this.ui.show({
+      id: "etchings",
+      title: "ETCHINGS",
+      subtitle: `${n} / ${ETCHINGS.length}`,
+      layout: "grid",
+      className: "t-etchings",
+      items: ETCHINGS.map((d) => ({ id: d.id, label: `<span class="t-medal${earned[d.id] ? " on" : ""}"><img src="${etchingArt(d.id)}" alt="" draggable="false"></span><span class="n">${d.name}</span>` })),
+      onPick: (id) => this.showEtching(id as EtchingId),
+      onBack: () => this.showMenu()
+    });
+    if (focusId) this.ui.setFocus(ETCHINGS.findIndex((d) => d.id === focusId));
+  }
+
+  private showEtching(id: EtchingId): void {
+    const def = ETCHINGS.find((d) => d.id === id)!;
+    const rec = this.profile.data.etchings.earned[id];
+    const when = rec ? new Date(rec.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+    this.ui.show({
+      id: "etching",
+      title: def.name.toUpperCase(),
+      className: "t-etching",
+      body: `<span class="t-medal big${rec ? " on" : ""}"><img src="${etchingArt(id)}" alt="" draggable="false"></span><p class="t-etch-line">${def.line}</p>${rec ? `<div class="t-sub">Etched ${when}</div>` : `<div class="t-sub">Not yet etched</div>`}`,
+      items: [...(rec?.clip ? [{ id: "watch", label: "Watch the moment" }] : []), { id: "back", label: "Back" }],
+      onPick: (k) => (k === "watch" ? this.watchEtching(id) : this.showEtchings(id)),
+      onBack: () => this.showEtchings(id)
+    });
+  }
+
+  /** Re-simulates the run and plays the 3 s before the etching and 1 s after, at full speed. */
+  private watchEtching(id: EtchingId): void {
+    const clip = this.profile.data.etchings.earned[id]?.clip;
+    if (!clip) return;
+    const stage = clip.config.stageId ? stageById(clip.config.stageId) : undefined;
+    const cfg = { ...(clip.config as unknown as WorldConfig), stage };
+    let rw: World;
+    try {
+      rw = resimulate(cfg, clip.entries, Math.max(0, clip.frame - 180));
+    } catch {
+      return;
+    }
+    rw.events.drain();
+    this.view.attach(rw);
+    this.view.scene.setSky((stage?.id ?? 0) >= FINALE.first ? "finale" : "void");
+    this.replay = { world: rw, player: new InputPlayer(clip.entries.filter((e) => e[0] >= rw.frame)), end: clip.frame + 60, speed: 1, acc: 0, cause: "", etch: id };
+    this.phase = "replay";
+    this.replayLast = 0;
+    this.ui.showHud(false, false);
+    const def = ETCHINGS.find((d) => d.id === id)!;
+    this.ui.show({ id: "etch-watch", className: "clear bottom", body: `<div class="why">${def.name}</div>`, items: [{ id: "back", label: "Back" }], onPick: () => this.skipReplay(), onBack: () => this.skipReplay() });
   }
 
   private buzz(id: keyof typeof HAPTICS): void {
@@ -386,6 +475,8 @@ export class Game {
     this.scripted = null;
     this.recorder.reset();
     this.trail = new Map(this.world.grid.list().map((t) => [t.z * 8 + t.x, { x: t.x, z: t.z, start: true }]));
+    this.finalizeEtchings();
+    this.runEtched = [];
     this.formationsSeen = 0;
     this.stepsThisRun = 0;
     this.acc = 0;
@@ -437,6 +528,7 @@ export class Game {
 
   private onRunEnded(): void {
     const w = this.world!;
+    this.finalizeEtchings();
     this.devices.enabled = false;
     this.profile.data.suspended = null;
     if (w.outcome?.kind === "clear") {
@@ -687,6 +779,13 @@ export class Game {
 
   skipReplay(): void {
     if (this.phase !== "replay") return;
+    const etch = this.replay?.etch;
+    if (etch) {
+      this.replay = null;
+      if (this.world) this.view.attach(this.world);
+      this.showEtching(etch);
+      return;
+    }
     if (this.replay?.watch) {
       this.view.overlay.hints = [];
       this.view.overlay.hintLead = 150;
@@ -1035,6 +1134,7 @@ export class Game {
       { id: "daily", label: "Daily Tessera", detail: unlocked ? utcDay() : "after Act I", disabled: !unlocked },
       ...(unlocked ? [{ id: "race", label: "Race the #1 Daily", detail: "ghost" }] : []),
       { id: "boards", label: "Boards", detail: unlocked ? this.playerName : "after Act I", disabled: !unlocked },
+      { id: "etchings", label: "Etchings", detail: `${ETCHINGS.filter((d) => this.profile.data.etchings.earned[d.id]).length} / ${ETCHINGS.length}` },
       { id: "howto", label: "How to Play" },
       { id: "settings", label: "Settings" },
       { id: "credits", label: "Credits" }
@@ -1053,6 +1153,7 @@ export class Game {
         } else if (id === "race") void this.raceTopRun();
         else if (id === "boards") this.showBoards();
         else if (id === "howto") this.showHowToMenu();
+        else if (id === "etchings") this.showEtchings();
         else if (id === "settings") this.showSettings(() => this.showMenu());
         else if (id === "credits") this.showCredits();
       }
@@ -1287,7 +1388,7 @@ export class Game {
       this.ui.show({
         id: "results",
         title: `${String(s.id).padStart(3, "0")} · ${s.name.toUpperCase()}`,
-        body: `${cleared ? `<div class="t-rating">${["", "◇", "◆", "✦"][r]}</div>` : ""}${stats([["Marks", `${w.marksPlaced}${cleared && r === 1 ? `<span class="t-next"> ◆ ${s.par}</span>` : ""}`], ["Score", w.score.total.toLocaleString("en-US")]])}`,
+        body: `${cleared ? `<div class="t-rating">${["", "◇", "◆", "✦"][r]}</div>` : ""}${stats([["Marks", `${w.marksPlaced}${cleared && r === 1 ? `<span class="t-next"> ◆ ${s.par}</span>` : ""}`], ["Score", w.score.total.toLocaleString("en-US")]])}${this.etchedLine()}`,
         items: [
           ...(cleared && next ? [{ id: "next", label: "Next" }] : []),
           { id: "retry", label: "Retry" },
@@ -1315,7 +1416,7 @@ export class Game {
     this.ui.show({
       id: "results",
       title: daily ? `DAILY #${dailyIndex(day)} · ${day}` : "THE FALL",
-      body: `${stats([["Depth", w.depthRow], ["Score", w.score.total.toLocaleString("en-US")], ["Sector", w.sector], ...(w.score.bestChain > 2 ? [["Chain", w.score.bestChain] as [string, number]] : []), ...(w.perfectSectors ? [["Perfect", w.perfectSectors] as [string, number]] : []), ...(w.beaconsCollected ? [["Beacons", w.beaconsCollected] as [string, number]] : []), ...(w.config.assist ? [["Assist", "on"] as [string, string]] : [])])}${this.boardStatus !== "idle" ? `<div class="t-sub" data-board-status>${this.boardLine()}</div>` : ""}${dailyLine}`,
+      body: `${stats([["Depth", w.depthRow], ["Score", w.score.total.toLocaleString("en-US")], ["Sector", w.sector], ...(w.score.bestChain > 2 ? [["Chain", w.score.bestChain] as [string, number]] : []), ...(w.perfectSectors ? [["Perfect", w.perfectSectors] as [string, number]] : []), ...(w.beaconsCollected ? [["Beacons", w.beaconsCollected] as [string, number]] : []), ...(w.config.assist ? [["Assist", "on"] as [string, string]] : [])])}${this.boardStatus !== "idle" ? `<div class="t-sub" data-board-status>${this.boardLine()}</div>` : ""}${dailyLine}${this.etchedLine()}`,
       items: [
         { id: "retry", label: "Retry" },
         { id: "share", label: "Share" },
@@ -1326,6 +1427,11 @@ export class Game {
       onBack: () => this.showMenu()
     });
     if (daily) this.tickCountdown();
+  }
+
+  private etchedLine(): string {
+    if (!this.runEtched.length) return "";
+    return `<div class="t-etched">${this.runEtched.map((id) => `<span><img src="${etchingArt(id)}" alt="">${ETCHINGS.find((d) => d.id === id)!.name}</span>`).join("")}</div>`;
   }
 
   private countdownTimer = 0;

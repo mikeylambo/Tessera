@@ -102,6 +102,22 @@ const CSS = /* css */ `
 .t-screen[data-screen="menu"] .t-item[data-id="endless"] { background-image:url("art/modes_endless.webp"), linear-gradient(90deg, rgba(10,11,14,0.85) 55%, rgba(10,11,14,0.4)); }
 .t-screen[data-screen="menu"] .t-item[data-id="daily"] { background-image:url("art/modes_daily.webp"), linear-gradient(90deg, rgba(10,11,14,0.85) 55%, rgba(10,11,14,0.4)); }
 .t-screen[data-screen="menu"] .t-item[disabled] { filter:grayscale(1) brightness(0.6); }
+.t-etchings .t-grid { grid-template-columns:repeat(4, minmax(72px, 104px)); gap:10px; }
+.t-etchings .t-grid .t-item { min-height:0; padding:10px 6px 8px; gap:6px; background:rgba(10,11,14,0.5); }
+.t-etchings .t-grid .t-item .n { font-size:0.72em; letter-spacing:0.12em; color:var(--dim); }
+.t-etchings .t-grid .t-item[data-focus="1"] .n { color:var(--amber); }
+.t-medal { display:block; width:64px; height:64px; margin:0 auto; border-radius:50%; overflow:hidden; filter:grayscale(1) brightness(0.32) contrast(1.3); transition:filter 300ms; }
+.t-medal.on { filter:none; box-shadow:0 0 22px rgba(255,179,71,0.18); }
+.t-medal img { width:100%; height:100%; display:block; }
+.t-medal.big { width:min(180px, 44vw); height:min(180px, 44vw); margin:0 auto 16px; }
+.t-etch-line { margin:0 0 8px; letter-spacing:0.03em; }
+.t-etched { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:-8px 0 20px; color:var(--amber); font-size:0.82em; letter-spacing:0.14em; text-transform:uppercase; }
+.t-etched span { display:flex; align-items:center; gap:8px; }
+.t-etched img { width:28px; height:28px; border-radius:50%; }
+.t-etch-toast { position:absolute; right:max(16px, env(safe-area-inset-right)); top:calc(max(14px, env(safe-area-inset-top)) + 40px); display:flex; align-items:center; gap:10px; padding:6px 14px 6px 6px; border:1px solid rgba(255,179,71,0.35); background:rgba(10,11,14,0.7); color:var(--ink); letter-spacing:0.16em; text-transform:uppercase; font-size:calc(11px * var(--ui-scale)); opacity:0; transform:translateX(12px); filter:blur(4px); transition:opacity 400ms, transform 500ms cubic-bezier(.2,.8,.2,1), filter 500ms; pointer-events:none; }
+.t-etch-toast.on { opacity:1; transform:none; filter:none; }
+.t-etch-toast img { width:36px; height:36px; border-radius:50%; }
+@media (max-width: 480px) { .t-etchings .t-grid { grid-template-columns:repeat(4, 1fr); gap:6px; } .t-medal { width:52px; height:52px; } }
 @media (max-width: 640px) { .t-score { top:auto; bottom:max(14px, env(safe-area-inset-bottom)); left:max(16px, env(safe-area-inset-left)); transform:none; font-size:calc(16px * var(--ui-scale)); } .t-runes { bottom:max(44px, calc(env(safe-area-inset-bottom) + 30px)); } }
 `;
 
@@ -407,6 +423,15 @@ export class Ui {
         this.onGlyph(Number((b as HTMLElement).dataset.i));
       })
     );
+  }
+
+  /** Etching earned: the medallion etches in at the right edge for ~1.6 s. No sound, no pause. */
+  etched(name: string, img: string): void {
+    const t = this.el("div", "t-etch-toast", this.root);
+    t.innerHTML = `<img src="${img}" alt=""><span>${name}</span>`;
+    requestAnimationFrame(() => t.classList.add("on"));
+    window.setTimeout(() => t.classList.remove("on"), 1800);
+    window.setTimeout(() => t.remove(), 2400);
   }
 
   notice(text: string): void {
