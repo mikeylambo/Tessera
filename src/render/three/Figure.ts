@@ -35,10 +35,10 @@ export class FigureView {
     geo.translate(0, 0.7, 0);
     this.body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: PALETTE.figure, roughness: 0.92, metalness: 0 }));
     this.body.castShadow = true;
-    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.core).multiplyScalar(4), toneMapped: false }));
-    this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: PALETTE.core, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
-    this.halo.scale.setScalar(1.4);
-    this.light = new THREE.PointLight(PALETTE.core, 6, 9, 1.6);
+    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.core).multiplyScalar(2.6), toneMapped: false }));
+    this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: PALETTE.core, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.halo.scale.setScalar(1.0);
+    this.light = new THREE.PointLight(PALETTE.core, 4, 9, 1.6);
     this.root.add(this.body, this.core, this.halo, this.light);
     const pipGeo = new THREE.PlaneGeometry(0.22, 0.22).rotateX(-Math.PI / 2);
     const pipMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.mark).multiplyScalar(2), toneMapped: false, transparent: true });
@@ -130,12 +130,12 @@ export class FigureView {
     const flicker = this.reducedMotion ? 0 : (Math.sin(this.t * 23) * Math.sin(this.t * 7.3 + 1) > 0.35 ? 0.45 : 0) + 0.12 * Math.sin(this.t * 41);
     const gutterK = 1 - this.gutter * (0.42 + flicker * 0.6);
     const k = this.coreLevel * (1 + this.flare * 0.8 + breath + this.burst * 1.4) * gutterK;
-    (this.core.material as THREE.MeshBasicMaterial).color.setHex(PALETTE.core).multiplyScalar(2.2 + 3 * k);
+    (this.core.material as THREE.MeshBasicMaterial).color.setHex(PALETTE.core).multiplyScalar(1.5 + 2 * k);
     this.halo.position.copy(this.core.position);
-    this.halo.scale.setScalar(1.1 + 0.6 * k);
-    (this.halo.material as THREE.SpriteMaterial).opacity = 0.5 + 0.4 * Math.min(1, k);
+    this.halo.scale.setScalar(0.8 + 0.4 * k);
+    (this.halo.material as THREE.SpriteMaterial).opacity = 0.32 + 0.3 * Math.min(1, k);
     this.light.position.copy(this.core.position);
-    this.light.intensity = 3 + 5 * k;
+    this.light.intensity = 2 + 3.5 * k;
     this.core.rotation.y += dt * 1.2;
     this.core.getWorldPosition(this.corePos);
     // mark pips under the figure: one per allowed mark, lit when placed
