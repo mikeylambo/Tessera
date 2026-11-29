@@ -1,0 +1,368 @@
+[
+  {
+    "path": "assets/art/skyboxes/tessera_skyboxes_finale_v1.png",
+    "width": 4096,
+    "height": 2048,
+    "usage": "Equirectangular LDR background"
+  },
+  {
+    "path": "assets/art/skyboxes/tessera_skyboxes_puzzle_v1.png",
+    "width": 4096,
+    "height": 2048,
+    "usage": "Equirectangular LDR background"
+  },
+  {
+    "path": "assets/art/skyboxes/tessera_skyboxes_void_v1.png",
+    "width": 4096,
+    "height": 2048,
+    "usage": "Equirectangular LDR background"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_basalt_albedo_v1.png",
+    "width": 2048,
+    "height": 2048,
+    "usage": "Unlit tileable sRGB albedo"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_basalt_midgrey_v1.png",
+    "width": 2048,
+    "height": 2048,
+    "usage": "Neutral variation map, not calibrated roughness"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_fracture_stage_1_mask_v1.png",
+    "width": 1024,
+    "height": 1024,
+    "usage": "Linear emissive mask"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_fracture_stage_1_v1.png",
+    "width": 1024,
+    "height": 1024,
+    "usage": "Amber emissive overlay"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_fracture_stage_2_mask_v1.png",
+    "width": 1024,
+    "height": 1024,
+    "usage": "Linear emissive mask"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_fracture_stage_2_v1.png",
+    "width": 1024,
+    "height": 1024,
+    "usage": "Amber emissive overlay"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_fracture_stage_3_mask_v1.png",
+    "width": 1024,
+    "height": 1024,
+    "usage": "Linear emissive mask"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_fracture_stage_3_v1.png",
+    "width": 1024,
+    "height": 1024,
+    "usage": "Amber emissive overlay"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_stone_albedo_v1.png",
+    "width": 2048,
+    "height": 2048,
+    "usage": "Unlit tileable sRGB albedo"
+  },
+  {
+    "path": "assets/art/textures/tessera_textures_stone_midgrey_v1.png",
+    "width": 2048,
+    "height": 2048,
+    "usage": "Neutral variation map, not calibrated roughness"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_goal_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_move_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_mark_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_detonate_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_reach_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_crumble_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/tutorial/tessera_tutorial_forbidden_v1.png",
+    "width": 800,
+    "height": 1000,
+    "usage": "Static text-free card; retain existing control prompts and animated SVG in game until reviewed"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_slash_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_slash_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_open_square_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_open_square_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_concentric_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_concentric_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_dotted_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_dotted_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_brief_sheet_v1.png",
+    "width": 1024,
+    "height": 256,
+    "usage": "Concept sheet; original brief only, not mapped to gameplay"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_forbidden_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_forbidden_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_advantage_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_advantage_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_glass_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_glass_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_iron_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_iron_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_phase_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Standalone transparent glyph; visual candidate"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_phase_mask_v1.png",
+    "width": 256,
+    "height": 256,
+    "usage": "Untinted glyph alpha mask"
+  },
+  {
+    "path": "assets/art/glyphs/tessera_glyphs_live_sheet_v1.png",
+    "width": 1024,
+    "height": 256,
+    "usage": "Concept sheet; matches current semantic colors"
+  },
+  {
+    "path": "assets/art/modes/tessera_modes_endless_v1.png",
+    "width": 900,
+    "height": 1200,
+    "usage": "Mode illustration; puzzle is Chamber concept, not confirmed standalone mode"
+  },
+  {
+    "path": "assets/art/modes/tessera_modes_hundred_v1.png",
+    "width": 900,
+    "height": 1200,
+    "usage": "Mode illustration; puzzle is Chamber concept, not confirmed standalone mode"
+  },
+  {
+    "path": "assets/art/modes/tessera_modes_puzzle_v1.png",
+    "width": 900,
+    "height": 1200,
+    "usage": "Mode illustration; puzzle is Chamber concept, not confirmed standalone mode"
+  },
+  {
+    "path": "assets/art/modes/tessera_modes_daily_v1.png",
+    "width": 900,
+    "height": 1200,
+    "usage": "Mode illustration; puzzle is Chamber concept, not confirmed standalone mode"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_first_ground_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_untouched_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_chain_100_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_perfect_wave_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_edge_walker_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_ascended_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_first_mark_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_first_blast_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_glass_step_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_iron_break_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_phase_pair_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_beacon_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_last_stand_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_purify_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_depth_250_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/badges/tessera_badges_daily_clear_v1.png",
+    "width": 512,
+    "height": 512,
+    "usage": "Achievement art candidate; no achievement unlock logic included"
+  },
+  {
+    "path": "assets/art/ui/tessera_ui_results_backdrop_v1.png",
+    "width": 1920,
+    "height": 1080,
+    "usage": "Low contrast radial background for overlay text and score"
+  }
+]

@@ -5,10 +5,11 @@ import { basicCards, cardBody, cubeCards, type HowToCard } from "../ui/HowToPlay
 import { InputRecorder, InputPlayer, resimulate } from "../sim/Replay";
 import { NO_INPUT, type FrameInput } from "../sim/types";
 import type { SimEvent } from "../sim/Events";
-import { STAGES, stageById, ACTS } from "../data/hundred";
+import { STAGES, stageById, ACTS, FINALE } from "../data/hundred";
 import { runeById, type RuneId } from "../data/runes";
 import { TUNING } from "../data/tuning";
 import { WorldView } from "../render/three/View";
+import type { SkyKind } from "../render/three/Scene";
 import { Devices } from "../input/Devices";
 import { AudioEngine } from "../audio/Engine";
 import { Music } from "../audio/Music";
@@ -308,8 +309,13 @@ export class Game {
       else if (e.t === "MarkPlaced") this.profile.data.onboarding.markSuccess++;
       else if (e.t === "Detonate" && e.marks > 0) this.profile.data.onboarding.detonateSuccess++;
       else if (e.t === "SectorStart" && e.sector > 1) this.music.resetClock();
-      else if (e.t === "ChamberStart") this.music.setState("chamber");
-      else if (e.t === "ChamberEnd") this.music.setState("play");
+      else if (e.t === "ChamberStart") {
+        this.music.setState("chamber");
+        this.view.scene.setSky("puzzle");
+      } else if (e.t === "ChamberEnd") {
+        this.music.setState("play");
+        this.view.scene.setSky(this.baseSky());
+      }
     }
     const ob = this.profile.data.onboarding;
     if (!ob.retired && ob.markSuccess >= 2 * TUNING.onboarding.ghostRetireSuccesses && ob.detonateSuccess >= TUNING.onboarding.ghostRetireSuccesses && this.world?.config.stage && this.world.config.stage.id > 3) {
@@ -364,12 +370,18 @@ export class Game {
 
   // ───────────────────────────────── runs ─────────────────────────────────
 
+  /** Painted void per mode (art pack v1): the Turn (81–100) gets the finale sky, everything else the cold void. */
+  private baseSky(): SkyKind {
+    return (this.config?.stage?.id ?? 0) >= FINALE.first ? "finale" : "void";
+  }
+
   private begin(config: WorldConfig, ranked = false): void {
     this.config = config;
     this.ranked = ranked;
     this.boardStatus = "idle";
     this.world = new World(config);
     this.view.attach(this.world);
+    this.view.scene.setSky(this.baseSky());
     this.armGhost(config);
     this.scripted = null;
     this.recorder.reset();

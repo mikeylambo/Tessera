@@ -75,13 +75,27 @@ const TesseraPostShader = {
 
 /** Void depth: a starless vertical gradient sphere — never pure black, reads as infinite (no fog, no depth write). */
 const BackdropShader = {
-  uniforms: { uTop: { value: new THREE.Color(0x07080c) }, uHorizon: { value: new THREE.Color(0x10131a) }, uBottom: { value: new THREE.Color(0x020203) } },
+  uniforms: {
+    uTop: { value: new THREE.Color(0x07080c) },
+    uHorizon: { value: new THREE.Color(0x10131a) },
+    uBottom: { value: new THREE.Color(0x020203) },
+    uSkyA: { value: null as THREE.Texture | null },
+    uSkyB: { value: null as THREE.Texture | null },
+    uSkyMix: { value: 0 },
+    uSkyGain: { value: 0 }
+  },
   vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
     uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uBottom; varying vec3 vDir;
+    uniform sampler2D uSkyA; uniform sampler2D uSkyB; uniform float uSkyMix; uniform float uSkyGain;
     void main(){
-      float y = vDir.y;
+      vec3 d = normalize(vDir);
+      float y = d.y;
       vec3 c = y > 0.0 ? mix(uHorizon, uTop, pow(y, 0.6)) : mix(uHorizon, uBottom, pow(-y, 0.45));
+      // painted void (art pack v1): equirect LDR panoramas layered over the gradient, never darker than it
+      vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(y, -1.0, 1.0)) * 0.31830989 + 0.5);
+      vec3 sky = mix(texture2D(uSkyA, uv).rgb, texture2D(uSkyB, uv).rgb, uSkyMix);
+      c = max(c, sky * uSkyGain);
       gl_FragColor = vec4(c, 1.0);
     }`
 };
@@ -101,6 +115,8 @@ const DeepLatticeShader = {
       gl_FragColor = vec4(uColor * line * fade * 0.16, 1.0);
     }`
 };
+
+export type SkyKind = "void" | "puzzle" | "finale";
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
@@ -214,8 +230,43 @@ export class TesseraScene {
     u.uDim!.value = p.dim;
   }
 
+  private skyTex = new Map<SkyKind, THREE.Texture>();
+  private skyKind: SkyKind | null = null;
+
+  /** Cross-fade the painted void to `kind` (art pack v1). Loads lazily; the gradient stands in until it arrives. */
+  setSky(kind: SkyKind): void {
+    if (kind === this.skyKind) return;
+    this.skyKind = kind;
+    const u = (this.backdrop.material as THREE.ShaderMaterial).uniforms;
+    const apply = (t: THREE.Texture): void => {
+      if (this.skyKind !== kind) return;
+      if (!u.uSkyA!.value || u.uSkyGain!.value === 0) {
+        u.uSkyA!.value = t;
+        u.uSkyB!.value = t;
+        u.uSkyMix!.value = 1;
+      } else {
+        u.uSkyA!.value = u.uSkyMix!.value >= 0.5 ? u.uSkyB!.value : u.uSkyA!.value;
+        u.uSkyB!.value = t;
+        u.uSkyMix!.value = 0;
+      }
+    };
+    const have = this.skyTex.get(kind);
+    if (have) return apply(have);
+    new THREE.TextureLoader().load(`art/sky_${kind}.webp`, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.RepeatWrapping;
+      this.skyTex.set(kind, t);
+      apply(t);
+    });
+  }
+
   /** Atmosphere + shadow camera follow the focus point. `dt` is presentation time. */
   updateAtmosphere(focusZ: number, dt: number): void {
+    const su = (this.backdrop.material as THREE.ShaderMaterial).uniforms;
+    if (su.uSkyA!.value) {
+      su.uSkyGain!.value = Math.min(1, su.uSkyGain!.value + dt * 0.8);
+      su.uSkyMix!.value = Math.min(1, su.uSkyMix!.value + dt * 0.6);
+    }
     this.key.position.set(-9, 18, focusZ + 6);
     this.key.target.position.set(0, 0, focusZ - 4);
     this.monoliths.position.z = focusZ * 0.6;
