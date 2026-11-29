@@ -6,7 +6,7 @@ import type { CubeType, Cell } from "../../sim/types";
 import { PALETTE } from "../../data/palette";
 import { TUNING } from "../../data/tuning";
 import { rollPose } from "../rollMath";
-import { stoneTexture, crackTexture, ironTexture, chevronTexture } from "./textures";
+import { stoneTexture, crackTexture, ironTexture, chevronTexture, fractureTexture } from "./textures";
 import { HALF, TILE, wx, wz } from "./Scene";
 
 interface CubeView {
@@ -15,6 +15,8 @@ interface CubeView {
   root: THREE.Group;
   body: THREE.Group;
   pips: THREE.Mesh[];
+  shell: THREE.Mesh | null;
+  dmg: number;
   core: THREE.Mesh | null;
   shadow: THREE.Mesh;
   escaping: number; // −1 alive; else frames into the escape tumble
@@ -38,6 +40,8 @@ export class CubesView {
   private tetherGeo = new THREE.CylinderGeometry(0.05, 0.05, 1, 6).rotateZ(Math.PI / 2);
   private tetherMat = new THREE.MeshBasicMaterial({ color: 0xd9e4ff, toneMapped: false, transparent: true, opacity: 0.85 });
   private t = 0;
+  /** Iron by damage taken (art pack v1 fracture stages): the cracks glow amber as HP falls. */
+  private ironCracked: THREE.Material[] = [];
 
   constructor() {
     this.mats = {
@@ -53,6 +57,17 @@ export class CubesView {
     const chev = new THREE.PlaneGeometry(TILE * 0.6, TILE * 0.6).rotateX(-Math.PI / 2);
     this.chevron = new THREE.Mesh(chev, new THREE.MeshBasicMaterial({ map: chevronTexture(), color: 0xdfe6f2, transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false }));
     this.chevron.visible = false;
+    const iron = this.mats.iron as THREE.MeshStandardMaterial;
+    for (const st of [1, 3] as const) {
+      const m = iron.clone();
+      const map = fractureTexture(st);
+      if (map) {
+        m.emissive = new THREE.Color(PALETTE.mark);
+        m.emissiveMap = map;
+        m.emissiveIntensity = st === 1 ? 1.4 : 2.2;
+      }
+      this.ironCracked.push(m);
+    }
     this.group.add(this.chevron);
   }
 
@@ -61,6 +76,7 @@ export class CubesView {
     const body = new THREE.Group();
     root.add(body);
     const pips: THREE.Mesh[] = [];
+    let shell: THREE.Mesh | null = null;
     let core: THREE.Mesh | null = null;
     if (type === "forbidden") {
       // the only hollow silhouette: 12 edge beams around an open interior, violet core floating inside
@@ -86,6 +102,7 @@ export class CubesView {
       body.add(core);
     } else {
       const m = new THREE.Mesh(this.geo, this.mats[type]);
+      shell = m;
       m.castShadow = type !== "glass" && type !== "phase";
       m.receiveShadow = true;
       body.add(m);
@@ -107,7 +124,7 @@ export class CubesView {
     const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat);
     shadow.renderOrder = 1;
     this.group.add(root, shadow);
-    const v: CubeView = { id, type, root, body, pips, core, shadow, escaping: -1, seen: true, held: false };
+    const v: CubeView = { id, type, root, body, pips, shell, dmg: 0, core, shadow, escaping: -1, seen: true, held: false };
     this.views.set(id, v);
     return v;
   }
@@ -191,6 +208,13 @@ export class CubesView {
       v.shadow.position.set(wx(l.x), tileTop(l.x, l.z) + 0.015, wz(l.z));
       // Iron HP pips
       v.pips.forEach((p, i) => (p.visible = i < c.hp));
+      if (v.type === "iron" && v.shell) {
+        const dmg = Math.max(0, TUNING.iron.hp - c.hp);
+        if (dmg !== v.dmg) {
+          v.dmg = dmg;
+          v.shell.material = dmg === 0 ? this.mats.iron! : this.ironCracked[Math.min(dmg, 2) - 1]!;
+        }
+      }
       if (v.core) {
         const k = v.type === "forbidden" ? 1 + 0.25 * Math.sin(this.t * 4 + c.id) : 1 + 0.1 * Math.sin(this.t * 3 + c.id);
         v.core.scale.setScalar(k);

@@ -22,6 +22,22 @@ function finish(key: string, c: HTMLCanvasElement, srgb = true): THREE.Texture {
   return t;
 }
 
+/**
+ * Art pack v1: painted albedo laid under the procedural etch. The canvas texture object never changes (materials
+ * keep their map); when the image arrives the canvas is repainted and re-uploaded. Missing art = procedural only.
+ */
+function underlay(t: THREE.Texture, c: HTMLCanvasElement, url: string, etch: (g: CanvasRenderingContext2D) => void): void {
+  if (typeof Image === "undefined") return;
+  const img = new Image();
+  img.onload = () => {
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0, c.width, c.height);
+    etch(g);
+    t.needsUpdate = true;
+  };
+  img.src = url;
+}
+
 function noise(g: CanvasRenderingContext2D, size: number, rnd: () => number, amount: number, base: number): void {
   const img = g.getImageData(0, 0, size, size);
   for (let i = 0; i < img.data.length; i += 4) {
@@ -78,7 +94,9 @@ export function stoneTexture(): THREE.Texture {
   g.fillRect(0, 0, 512, 512);
   noise(g, 512, rnd, 26, 0);
   runes(g, 512, rnd, "rgba(40,36,34,0.55)", 7, 7);
-  return finish(key, c);
+  const t = finish(key, c);
+  underlay(t, c, "art/stone.jpg", (gg) => runes(gg, 512, seeded(101), "rgba(40,36,34,0.55)", 7, 7));
+  return t;
 }
 
 export function groundTexture(): THREE.Texture {
@@ -96,7 +114,9 @@ export function groundTexture(): THREE.Texture {
     g.arc(rnd() * 512, rnd() * 512, 20 + rnd() * 70, 0, Math.PI * 2);
     g.fill();
   }
-  return finish(key, c);
+  const t = finish(key, c);
+  underlay(t, c, "art/ground.jpg", () => undefined);
+  return t;
 }
 
 /** Emissive seams for owned ground: bright amber cut lines along the border + one inner etch. */
@@ -291,4 +311,16 @@ export function sweepTexture(): THREE.Texture {
   g.fillStyle = edge;
   g.fillRect(0, 0, 64, 64);
   return finish(key, c);
+}
+
+/** Iron fracture stages (art pack v1): linear emissive masks, damage 1..3. Null until loaded. */
+export function fractureTexture(stage: 1 | 2 | 3): THREE.Texture | null {
+  const key = `fracture${stage}`;
+  if (cache.has(key)) return cache.get(key)!;
+  if (typeof Image === "undefined") return null;
+  const t = new THREE.TextureLoader().load(`art/fracture${stage}.png`);
+  t.colorSpace = THREE.NoColorSpace;
+  t.anisotropy = 4;
+  cache.set(key, t);
+  return t;
 }

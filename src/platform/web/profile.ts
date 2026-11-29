@@ -1,6 +1,7 @@
 import { BrowserStorage, SaveManager, SettingsStore, defaultCoreSettings, type CoreSettings } from "@slu/web-shell";
 import type { LogEntry } from "../../sim/Replay";
 import type { WorldConfig } from "../../sim/World";
+import { defaultEtchings, type EtchingState } from "../../game/Etchings";
 
 /** Persistent profile (GDD §37): one slot, versioned schema, backup on every save (shell SaveManager). */
 export interface Profile {
@@ -24,6 +25,8 @@ export interface Profile {
   playerId: string;
   nameA: number;
   nameB: number;
+  /** Etchings (additive; defaulted on load — GDD §21.4). */
+  etchings: EtchingState;
 }
 
 export interface SuspendedRun {
@@ -53,7 +56,8 @@ export function defaultProfile(): Profile {
     pendingSubmissions: [],
     playerId: "",
     nameA: 0,
-    nameB: 0
+    nameB: 0,
+    etchings: defaultEtchings()
   };
 }
 

@@ -149,13 +149,21 @@ export function cubeCards(family: InputFamily, act: number, pad?: PadNames): How
   return out;
 }
 
+/** Static illustrations (art pack v1) that sit beside the live diagram; the animated SVG stays the teacher. */
+const ART = new Set(["goal", "mark", "detonate", "reach", "crumble", "forbidden"]);
+
 export function cardBody(card: HowToCard): string {
   const keys = card.controls?.length ? `<div class="t-keys">${card.controls.map(([a, b]) => `<span class="k">${a}</span><span class="v">${b}</span>`).join("")}</div>` : "";
-  return `<div class="t-howto">${card.svg}<p class="t-howto-line">${card.line}</p>${keys}</div>`;
+  const art = ART.has(card.id) ? `<img class="t-howto-art" src="art/tutorial_${card.id}.webp" alt="" draggable="false" onerror="this.remove()">` : "";
+  return `<div class="t-howto"><div class="t-howto-pair">${art}${card.svg}</div><p class="t-howto-line">${card.line}</p>${keys}</div>`;
 }
 
 export const HOWTO_CSS = /* css */ `
 .t-howto { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.t-howto-pair { display:flex; gap:12px; align-items:stretch; justify-content:center; }
+.t-howto-art { width:min(168px, 30vw); aspect-ratio:4/5; object-fit:cover; border:1px solid var(--line); opacity:0; animation:t-art-in 500ms 80ms ease forwards; }
+@keyframes t-art-in { to { opacity:1; } }
+@media (max-width: 520px) { .t-howto-art { display:none; } }
 .t-howto-fig { width:min(300px, 78vw); height:auto; border:1px solid var(--line); background:rgba(5,6,8,0.6); }
 .t-howto-line { margin:0; max-width:360px; line-height:1.55; letter-spacing:0.02em; color:var(--ink); }
 .t-keys { display:grid; grid-template-columns:auto auto; gap:4px 18px; font-size:0.86em; }

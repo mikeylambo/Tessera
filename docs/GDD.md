@@ -747,6 +747,15 @@ Callouts are spoken by the announcer (calm, warm, never a judge) and shown as fa
 
 ---
 
+### 21.4 Etchings (DECISIONS #90)
+Sixteen techniques, each a medallion. Purely presentational: an observer of sim events that never changes the sim, score, rating or boards.
+- **Every condition is visible** from the start (no hidden rules). Unearned medallions show dark, with their condition.
+- **The moment is kept:** on earning, the run's config + input log up to 1 s after the earning frame is saved; "Watch the moment" re-simulates and plays the 3 s before and 1 s after, at full speed.
+- **Earning:** a quiet toast — the medallion etches in at the right edge for ~1.6 s. No sound, no pause. Results list what was etched that run.
+- **Menu:** Etchings row (n / 16) → 4 × 4 grid → detail (medallion, condition, date, Watch).
+- Internal grouping (never shown to players): lessons — First Mark, First Ground, First Blast, Iron Break, Glass Step, Phase Pair, Beacon; feats — Full Chord (7 kills in one detonation), Perfect Wave, Edge Walker, Last Stand, Depth 250, Ascended (stage 100); vows — Untouched (an act from II on with no Forbidden kills), Purify (survive a Last Stand with no Glyphs), Daily.
+- Bots, scripted inputs and replays never earn. Stored in the profile (additive field).
+
 ## 22. Tutorial / Onboarding
 
 ### Player Should Learn
